@@ -20,6 +20,9 @@ type blockingQueue interface {
 	// If doesn't accept requeueing or max requeue have been reached
 	// it will return an error.
 	Requeue(ctx context.Context, item interface{}) error
+	// Forget resets the requeue history of an item, it should be called
+	// when the item has been processed successfully.
+	Forget(ctx context.Context, item interface{})
 	// Get is a blocking operation, if the last object usage has not been finished (`done`)
 	// being used it will block until this has been done.
 	Get(ctx context.Context) (item interface{}, shutdown bool)
@@ -60,6 +63,10 @@ func (r rateLimitingBlockingQueue) Requeue(_ context.Context, item interface{}) 
 
 	r.queue.Forget(item)
 	return errMaxRetriesReached
+}
+
+func (r rateLimitingBlockingQueue) Forget(_ context.Context, item interface{}) {
+	r.queue.Forget(item)
 }
 
 func (r rateLimitingBlockingQueue) Get(_ context.Context) (item interface{}, shutdown bool) {
@@ -124,6 +131,10 @@ func (m *metricsBlockingQueue) Requeue(ctx context.Context, item interface{}) er
 
 	m.mrec.IncResourceEventQueued(ctx, m.name, true)
 	return m.queue.Requeue(ctx, item)
+}
+
+func (m *metricsBlockingQueue) Forget(ctx context.Context, item interface{}) {
+	m.queue.Forget(ctx, item)
 }
 
 func (m *metricsBlockingQueue) Get(ctx context.Context) (interface{}, bool) {
