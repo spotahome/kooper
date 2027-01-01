@@ -60,6 +60,10 @@ func newRetryProcessor(name string, queue blockingQueue, logger log.Logger, next
 			return nil
 		}
 
+		// Processed correctly, reset the retry history of the key so previous
+		// failures don't count against future processing of the same key.
+		queue.Forget(ctx, key)
+
 		return nil
 	})
 }

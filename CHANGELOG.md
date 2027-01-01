@@ -2,6 +2,7 @@
 
 - Update Kubernetes libraries for 1.36.
 - Update Go version to v1.26.
+- Fix retry count of an object key not being reset after a successful processing.
 
 ## [2.10.0] - 2025-12-22
 
